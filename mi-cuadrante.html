@@ -1675,6 +1675,11 @@
             const isDark = document.body.classList.contains('dark');
             localStorage.setItem('theme_dark', isDark);
         }
+        <script>
+    if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js');
+}
+</script>
     </script>
 </body>
 </html>
