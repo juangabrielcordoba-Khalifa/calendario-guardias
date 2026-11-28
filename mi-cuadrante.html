@@ -10,7 +10,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mi Cuadrante">
     <meta name="theme-color" content="#4f46e5">
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
     
 
     <!-- Tailwind CSS -->
@@ -1279,6 +1280,7 @@
                 scheduleData = defaultScheduleData;
             }
 
+            if (!scheduleData.length) scheduleData = defaultScheduleData;
             extractWorkersList();
             autoSelectAppropriateMonth();
 
@@ -1388,7 +1390,7 @@
                 const dayType = getDayType(2027, selectedMonth, day);
                 const date = new Date(2027, selectedMonth - 1, day);
                 const letter = dayLetters[date.getDay()];
-                const isToday = (day === currentRealDay && selectedMonth === currentRealMonth);
+                const isToday = (now.getFullYear() === 2027 && day === currentRealDay && selectedMonth === currentRealMonth);
                 const dayDisplay = isToday ? `<span class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded-full bg-[#00ff66] text-slate-950 font-black text-xs shadow-[0_0_10px_#00ff66] ring-2 ring-[#00ff66] animate-pulse">${day}</span>` : `${day}`;
 
                 const card = document.createElement('div');
@@ -1520,6 +1522,7 @@
                     const itemWorkerNorm = (item.worker || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
                     if (itemWorkerNorm === targetWorkerNorm) {
                         for (let d in item.days) {
+                            if (+d > new Date(2027, item.month, 0).getDate()) continue;
                             if (item.days[d] && item.days[d].isVacation) {
                                 annualVacationTaken++;
                             }
@@ -1537,6 +1540,7 @@
         }
 
         function loadFromGoogleSheets(url) {
+            if (!window.Papa) return;
             Papa.parse(url, {
                 download: true,
                 header: false,
@@ -1607,14 +1611,14 @@
 
                     if (upperName.includes('JOSE LUIS')) workerName = 'JOSE LUIS CHAVERO';
                     else if (upperName.includes('DAVID')) workerName = 'DAVID GUIJARRO';
-                    else if (upperName.includes('JUAN GABRIEL')) workerName = 'JUAN GABRIEL GARCÍA';
+                    else if (upperName.includes('JUAN GABRIEL')) workerName = 'JUAN GABRIEL GARCIA';
                     else if (rawWorkerName.includes('?') || rawWorkerName.trim() === '') workerName = 'REFUERZO / COBERTURA';
 
                     let lineA = (i + 1 < data.length) ? data[i + 1] : [];
                     let lineB = (i + 2 < data.length) ? data[i + 2] : [];
 
                     let daysDict = {};
-                    for (let day = 1; day <= 31; day++) {
+                    for (let day = 1; day <= new Date(2027, currentMonth, 0).getDate(); day++) {
                         let valA = (lineA[day - 1] || '').toString().trim();
                         let valB = (lineB[day - 1] || '').toString().trim();
 
@@ -1666,15 +1670,21 @@
             if (parsedSchedule.length > 0) {
                 scheduleData = parsedSchedule;
                 extractWorkersList();
+                if (currentWorker && !workersList.includes(currentWorker)) {
+                    currentWorker = workersList[0] || "";
+                    openWorkerSelectorModal();
+                }
                 renderApp();
             }
         }
        
-        }
 function toggleDarkMode() {
     document.body.classList.toggle('dark');
     const isDark = document.body.classList.contains('dark');
     localStorage.setItem('theme_dark', isDark);
+}
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
 }
 </script>
 </body>
